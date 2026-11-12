@@ -1,6 +1,8 @@
 import gleam/option.{type Option, None, Some}
 import pont/value
 
+/// The format of a specification, describing how a value should be represented.
+/// Use `CustomFormat` for specifying a custom format not covered by the predefined formats.
 pub type Format {
   DateFormat
   DatetimeFormat
@@ -14,6 +16,7 @@ pub type Format {
   CustomFormat(format: String)
 }
 
+/// The specification of a value, describing its type, format, and constraints.
 pub type Spec {
   String(
     format: Option(Format),
@@ -72,14 +75,21 @@ pub type Spec {
   )
 }
 
+/// The specification of an object field, including its name, type, and whether it is required.
 pub type ObjectField {
   ObjectField(name: String, spec: Spec, required: Bool)
 }
 
+// ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
+//                                          Primitives                                           //
+// ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
+
+/// Constructs a `Spec` representing a null value.
 pub fn null() -> Spec {
   Null(format: None, default: None, example: [])
 }
 
+/// Constructs a `Spec` representing a string value.
 pub fn string() -> Spec {
   String(
     format: None,
@@ -90,6 +100,7 @@ pub fn string() -> Spec {
   )
 }
 
+/// Constructs a `Spec` representing a string value with the given enum variants.
 pub fn string_enum(variants: List(String)) -> Spec {
   String(
     format: None,
@@ -100,14 +111,17 @@ pub fn string_enum(variants: List(String)) -> Spec {
   )
 }
 
+/// Constructs a `Spec` representing a boolean value.
 pub fn bool() -> Spec {
   Boolean(format: None, default: None, example: [])
 }
 
+/// Constructs a `Spec` representing an integer value.
 pub fn int() -> Spec {
   Integer(format: None, default: None, example: [], min: None, max: None)
 }
 
+/// Constructs a `Spec` representing an integer value within the given range.
 pub fn int_within(min: Int, max: Int) -> Spec {
   Integer(
     format: None,
@@ -118,10 +132,12 @@ pub fn int_within(min: Int, max: Int) -> Spec {
   )
 }
 
+/// Constructs a `Spec` representing a float value.
 pub fn float() -> Spec {
   Float(format: None, default: None, example: [], min: None, max: None)
 }
 
+/// Constructs a `Spec` representing a float value within the given range.
 pub fn float_within(min: Float, max: Float) -> Spec {
   Float(
     format: None,
@@ -132,22 +148,31 @@ pub fn float_within(min: Float, max: Float) -> Spec {
   )
 }
 
+/// Constructs a `Spec` representing an array of the given element type.
 pub fn array(of: Spec) -> Spec {
   Array(format: None, default: None, example: [], of: of)
 }
 
+/// Constructs a `Spec` representing an optional value of the given type.
 pub fn option(of: Spec) -> Spec {
   Option(format: None, default: None, example: [], of: of)
 }
 
+/// Constructs a `Spec` representing an object with the given fields.
 pub fn object(fields: List(ObjectField)) -> Spec {
   Object(format: None, default: None, example: [], fields: fields)
 }
 
+/// Constructs a `Spec` representing a union of the given variants.
 pub fn union(variants: List(Spec)) -> Spec {
   Union(format: None, default: None, example: [], variants: variants)
 }
 
+// ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
+//                                           Modifiers                                           //
+// ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
+
+/// Sets the format of the given `Spec`.
 pub fn with_format(spec: Spec, format: Format) -> Spec {
   case spec {
     String(..) -> String(..spec, format: Some(format))
@@ -162,6 +187,7 @@ pub fn with_format(spec: Spec, format: Format) -> Spec {
   }
 }
 
+/// Sets the default value of the given `Spec`.
 pub fn with_default(spec: Spec, default: value.Value) -> Spec {
   case spec {
     String(..) -> String(..spec, default: Some(default))

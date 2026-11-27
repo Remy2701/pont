@@ -734,6 +734,67 @@ pub fn serialize_optional_indexed_field_spec_test() {
 }
 
 // ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
+//                                           BitArray                                            //
+// ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
+
+pub fn serialize_bit_array_spec_test() {
+  let spec = serialize.bit_array().spec
+
+  assert spec == spec.string() |> spec.with_format(spec.BinaryFormat)
+}
+
+pub fn encode_bit_array_to_json_test() {
+  let bits = <<1, 2, 3, 4, 5, 6, 7, 8>>
+  let serializer = serialize.bit_array()
+
+  let encoded =
+    serialize.encode_json(bits, serializer)
+    |> json.to_string
+
+  let assert "\"AQIDBAUGBwg=\"" = encoded
+}
+
+pub fn encode_bit_array_to_yaml_test() {
+  let bits = <<1, 2, 3, 4, 5, 6, 7, 8>>
+  let serializer = serialize.bit_array()
+
+  let encoded = serialize.encode_yaml(bits, serializer)
+
+  assert encoded == yaml_value.String("AQIDBAUGBwg=")
+}
+
+pub fn serialize_bit_array_dynamic_test() {
+  let bits = <<1, 2, 3, 4, 5, 6, 7, 8>>
+  let serializer = serialize.bit_array()
+
+  let encoded =
+    serialize.encode(bits, serializer)
+    |> value.to_dynamic
+  let assert Ok(decoded) = serialize.decode(encoded, serializer)
+  assert bits == decoded
+}
+
+pub fn serialize_bit_array_json_test() {
+  let bits = <<1, 2, 3, 4, 5, 6, 7, 8>>
+  let serializer = serialize.bit_array_as_base64()
+
+  let encoded =
+    serialize.encode_json(bits, serializer)
+    |> json.to_string
+  let assert Ok(decoded) = serialize.decode_json(encoded, serializer)
+  assert bits == decoded
+}
+
+pub fn serialize_bit_array_yaml_test() {
+  let bits = <<1, 2, 3, 4, 5, 6, 7, 8>>
+  let serializer = serialize.bit_array_as_base64()
+
+  let encoded = serialize.encode_yaml(bits, serializer) |> yaml_value.to_string
+  let assert Ok(decoded) = serialize.decode_yaml(encoded, serializer)
+  assert bits == decoded
+}
+
+// ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
 //                                       Encoder & decoder                                       //
 // ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
 

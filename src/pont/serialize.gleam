@@ -1,3 +1,4 @@
+import gleam/bit_array
 import gleam/dynamic
 import gleam/dynamic/decode
 import gleam/float
@@ -218,6 +219,31 @@ pub fn variant(
       |> result.map(serializer.encoder)
     },
     spec: serializer.spec,
+  )
+}
+
+// ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
+//                                           BitArray                                            //
+// ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
+
+pub fn bit_array() -> Serializer(BitArray) {
+  Serializer(
+    decoder: decode.bit_array,
+    encoder: fn(bits) { value.bit_array(bits) },
+    spec: spec.string() |> spec.with_format(spec.BinaryFormat),
+  )
+}
+
+pub fn bit_array_as_base64() -> Serializer(BitArray) {
+  Serializer(
+    decoder: decode.then(decode.string, fn(value) {
+      case bit_array.base64_decode(value) {
+        Ok(bits) -> decode.success(bits)
+        Error(_) -> decode.failure(<<>>, "Invalid base64")
+      }
+    }),
+    encoder: fn(bits) { value.bit_array(bits) },
+    spec: spec.string() |> spec.with_format(spec.BinaryFormat),
   )
 }
 

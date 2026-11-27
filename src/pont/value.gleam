@@ -1,3 +1,4 @@
+import gleam/bit_array
 import gleam/dict
 import gleam/dynamic
 import gleam/dynamic/decode
@@ -15,6 +16,7 @@ pub type Value {
   Null
   List(values: List(Value))
   Object(properties: List(#(String, Value)))
+  BitArray(value: BitArray)
 }
 
 // ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
@@ -96,6 +98,10 @@ pub fn nullable_of(
   }
 }
 
+pub fn bit_array(value: BitArray) -> Value {
+  BitArray(value)
+}
+
 // ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
 //                                         Manipulators                                          //
 // ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
@@ -150,6 +156,7 @@ pub fn to_json(value: Value) -> Json {
     List(values:) -> json.array(values, to_json)
     Object(properties:) ->
       json.object(list.map(properties, pair.map_second(_, to_json)))
+    BitArray(value) -> json.string(bit_array.base64_encode(value, True))
   }
 }
 
@@ -168,6 +175,7 @@ pub fn to_yaml(value: Value) -> Yaml {
     List(values:) -> yaml.Sequence(list.map(values, to_yaml))
     Object(properties:) ->
       yaml.Mapping(list.map(properties, pair.map_second(_, to_yaml)))
+    BitArray(value) -> yaml.String(bit_array.base64_encode(value, True))
   }
 }
 
@@ -190,6 +198,7 @@ pub fn to_dynamic(value: Value) -> dynamic.Dynamic {
         |> list.map(pair.map_second(_, to_dynamic))
         |> list.map(pair.map_first(_, dynamic.string)),
       )
+    BitArray(value:) -> dynamic.bit_array(value)
   }
 }
 
@@ -204,5 +213,6 @@ pub fn decoder() -> decode.Decoder(Value) {
     decode.dict(decode.string, decoder())
       |> decode.map(dict.to_list)
       |> decode.map(object),
+    decode.bit_array |> decode.map(bit_array),
   ])
 }
